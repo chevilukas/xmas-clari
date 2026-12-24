@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -11,14 +12,15 @@
 <body>
   <main id="app">
 
-    <!-- PANTALLA DE BIENVENIDA -->
     <section id="welcomeScreen" class="welcome-screen">
       <div id="welcomeSnow" class="snow-container"></div>
+
       <div class="welcome-content">
+        <img src="regalos.png" alt="Regalos de Navidad" class="regalos">
 
-        <img src="regalos.png" alt="Regalos de Navidad apilados" class="regalos">
-
-        <p class="welcome-subtitle">Hay algo especial esperándote...</p>
+        <p class="welcome-subtitle">
+          Hay algo especial esperándote...
+        </p>
 
         <button id="openGift" class="open-button" type="button">
           <span class="snow-cap"></span>
@@ -27,24 +29,44 @@
       </div>
     </section>
 
-    <!-- PANTALLA DEL ESPECTÁCULO -->
     <section id="showScreen" class="show-screen hidden">
-      <canvas id="fireworksCanvas"></canvas>
-      <div id="showMessage" class="show-message">Feliz Navidad</div>
 
-      <!-- ÁRBOL DE NAVIDAD -->
-      <div id="treeArea" class="tree-area">
-        <img src="arbol.png" alt="Árbol de Navidad iluminado" class="christmas-tree">
+      <canvas id="fireworksCanvas"></canvas>
+
+      <div id="showMessage" class="show-message">
+        Feliz Navidad
       </div>
 
-      <!-- BOTONES FINALES -->
+      <div id="treeArea" class="tree-area">
+        <img
+          src="arbol.png"
+          alt="Árbol de Navidad iluminado"
+          class="christmas-tree"
+        >
+      </div>
+
       <div id="bottomButtons" class="bottom-buttons hidden">
-        <button id="replayFireworks" class="secondary-button" type="button">✧ Fuegos artificiales</button>
-        <a class="secondary-button photos-button"
-           href="https://drive.google.com/drive/folders/1pN_HGgMDCYq6Hrn42hjZVrumprxcOkP1?usp=sharing"
-           target="_blank" rel="noopener noreferrer">♡ Fotos</a>
+
+        <button
+          id="replayFireworks"
+          class="secondary-button"
+          type="button"
+        >
+          ✧ Apagar fuegos artificiales
+        </button>
+
+        <a
+          class="secondary-button photos-button"
+          href="https://drive.google.com/drive/folders/1pN_HGgMDCYq6Hrn42hjZVrumprxcOkP1?usp=sharing"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          ♡ Fotos
+        </a>
+
       </div>
     </section>
+
   </main>
 
   <script src="script.js"></script>
