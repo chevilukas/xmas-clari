@@ -1,425 +1,315 @@
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+const welcomeScreen = document.getElementById("welcomeScreen");
+const showScreen = document.getElementById("showScreen");
+const openGift = document.getElementById("openGift");
+const replayButton = document.getElementById("replayFireworks");
+const bottomButtons = document.getElementById("bottomButtons");
+const treeArea = document.getElementById("treeArea");
+const canvas = document.getElementById("fireworksCanvas");
+const ctx = canvas.getContext("2d");
+
+let width = 0;
+let height = 0;
+let particles = [];
+let rockets = [];
+let textBursts = [];
+let animationId = null;
+let showActive = false;
+let lastRocket = 0;
+let lastMessage = 0;
+let textIndex = 0;
+
+const messages = [
+  "TE AMO",
+  "I LOVE YOU",
+  "JE T'AIME",
+  "TE QUIERO",
+  "TI AMO",
+  "ICH LIEBE DICH",
+  "愛してる",
+  "사랑해"
+];
+
+const colors = [
+  "#ffdf91",
+  "#ff6b75",
+  "#75d9ff",
+  "#c79aff",
+  "#fff0b0",
+  "#ff9e56",
+  "#a4f2bd",
+  "#ffffff"
+];
+
+function resizeCanvas() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  width = window.innerWidth;
+  height = window.innerHeight;
+
+  canvas.width = width * dpr;
+  canvas.height = height * dpr;
+
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
-:root {
-  --gold: #f5d58a;
-  --green: #071b16;
-  --red: #b91f32;
+window.addEventListener("resize", resizeCanvas);
+resizeCanvas();
+
+/* NIEVE INICIAL */
+
+const welcomeSnow = document.getElementById("welcomeSnow");
+
+for (let i = 0; i < 55; i++) {
+  const flake = document.createElement("span");
+  flake.className = "welcome-flake";
+
+  const size = Math.random() * 5 + 2;
+
+  flake.style.width = size + "px";
+  flake.style.height = size + "px";
+  flake.style.left = Math.random() * 100 + "%";
+  flake.style.opacity = Math.random() * 0.8 + 0.2;
+  flake.style.animationDuration = (Math.random() * 7 + 5) + "s";
+  flake.style.animationDelay = -Math.random() * 12 + "s";
+
+  welcomeSnow.appendChild(flake);
 }
 
-html,
-body {
-  width: 100%;
-  min-height: 100%;
-  font-family: Georgia, "Times New Roman", serif;
+/* COHETES */
+
+function launchRocket() {
+  const x = Math.random() * width * 0.84 + width * 0.08;
+  const targetY = Math.random() * height * 0.48 + height * 0.08;
+
+  rockets.push({
+    x,
+    y: height + 10,
+    targetY,
+    speed: Math.random() * 4 + 5,
+    color: colors[Math.floor(Math.random() * colors.length)]
+  });
 }
 
-body {
-  background: var(--green);
-  overflow-x: hidden;
-}
+/* EXPLOSIONES */
 
-button,
-a {
-  font: inherit;
-}
+function explode(x, y, color, amount = 85) {
+  for (let i = 0; i < amount; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = Math.random() * 5.5 + 0.8;
 
-button {
-  cursor: pointer;
-}
-
-.hidden {
-  display: none !important;
-}
-
-#welcomeScreen,
-#showScreen {
-  min-height: 100vh;
-  min-height: 100svh;
-  width: 100%;
-  position: relative;
-  overflow: hidden;
-}
-
-/* PANTALLA INICIAL */
-
-.welcome-screen {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background:
-    radial-gradient(ellipse at center, #fff9e9 0%, #f2e8d4 65%, #dfd0b6 100%);
-  color: #4a3425;
-}
-
-.welcome-content {
-  position: relative;
-  z-index: 2;
-  text-align: center;
-  padding: 25px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 30px;
-}
-
-.welcome-subtitle {
-  font-size: clamp(17px, 4vw, 23px);
-  letter-spacing: 1px;
-  color: #73553b;
-  animation: appear 2s ease both;
-}
-
-/* REGALO */
-
-.gift-illustration {
-  width: 220px;
-  height: 210px;
-  position: relative;
-  animation: giftFloat 3s ease-in-out infinite;
-}
-
-.gift {
-  position: absolute;
-  border-radius: 5px;
-  box-shadow: 0 14px 25px #60432730;
-}
-
-.gift-back {
-  width: 115px;
-  height: 100px;
-  background: #c89d4b;
-  left: 12px;
-  top: 50px;
-  transform: rotate(-12deg);
-}
-
-.gift-front {
-  width: 150px;
-  height: 115px;
-  background: linear-gradient(135deg, #b91f32, #781424);
-  left: 35px;
-  top: 85px;
-  border: 2px solid #e8c27b;
-}
-
-.gift-ribbon {
-  position: absolute;
-  left: 63px;
-  width: 23px;
-  height: 100%;
-  background: #f3d58b;
-}
-
-.gift-ribbon::after {
-  content: "";
-  position: absolute;
-  height: 100%;
-  width: 100%;
-  background: #d8aa55;
-  opacity: .5;
-  left: 0;
-}
-
-.gift-bow {
-  position: absolute;
-  width: 65px;
-  height: 38px;
-  left: 42px;
-  top: -29px;
-  border: 10px solid #e7bd68;
-  border-radius: 50% 50% 10% 50%;
-  transform: rotate(-20deg);
-}
-
-.gift-bow::after {
-  content: "";
-  position: absolute;
-  width: 45px;
-  height: 38px;
-  border: 9px solid #f2d18a;
-  border-radius: 50% 50% 50% 10%;
-  left: 18px;
-  top: -10px;
-  transform: rotate(45deg);
-}
-
-.gift-sparkle {
-  position: absolute;
-  top: 10px;
-  right: 5px;
-  color: #c39a49;
-  font-size: 38px;
-  animation: sparkle 2s infinite;
-}
-
-/* BOTÓN ABRIR REGALO */
-
-.open-button {
-  position: relative;
-  min-width: 205px;
-  padding: 22px 32px 17px;
-  border: 2px solid #e8b96b;
-  border-radius: 17px;
-  color: #fff7e8;
-  background: linear-gradient(180deg, #ef5360 0%, #c62236 50%, #941729 100%);
-  box-shadow:
-    0 8px 0 #701421,
-    0 12px 22px #65101e45,
-    inset 0 3px 5px #ffffff55,
-    inset 0 -5px 7px #640b1855;
-  font-size: 21px;
-  font-weight: bold;
-  letter-spacing: .5px;
-  transition: transform .2s, box-shadow .2s;
-}
-
-.open-button:hover {
-  transform: translateY(-3px);
-  box-shadow:
-    0 11px 0 #701421,
-    0 17px 25px #65101e45,
-    inset 0 3px 5px #ffffff55;
-}
-
-.open-button:active {
-  transform: translateY(5px);
-  box-shadow:
-    0 3px 0 #701421,
-    inset 0 3px 5px #ffffff55;
-}
-
-.button-text {
-  position: relative;
-  z-index: 2;
-}
-
-.snow-cap {
-  position: absolute;
-  top: -7px;
-  left: 10px;
-  right: 10px;
-  height: 17px;
-  background: linear-gradient(white, #e5e5df);
-  border-radius: 50% 45% 35% 40%;
-  box-shadow: 0 2px 4px #0003;
-}
-
-.snow-cap::after {
-  content: "";
-  position: absolute;
-  right: 13px;
-  bottom: -5px;
-  width: 15px;
-  height: 13px;
-  background: white;
-  border-radius: 50%;
-}
-
-/* NIEVE */
-
-.snow-container {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.welcome-flake {
-  position: absolute;
-  top: -15px;
-  border-radius: 50%;
-  background: white;
-  box-shadow: 0 0 5px #fff;
-  animation: snowFall linear infinite;
-}
-
-@keyframes snowFall {
-  to {
-    transform: translateY(110vh) translateX(35px);
+    particles.push({
+      x,
+      y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      life: Math.random() * 55 + 40,
+      maxLife: 95,
+      size: Math.random() * 2.8 + 0.8,
+      color,
+      gravity: 0.035,
+      decay: Math.random() * 0.4 + 0.55
+    });
   }
 }
 
-@keyframes giftFloat {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-12px); }
-}
+/* MENSAJES TE AMO */
 
-@keyframes sparkle {
-  0%, 100% { opacity: .4; transform: scale(.8); }
-  50% { opacity: 1; transform: scale(1.2); }
-}
+function createTextBurst() {
+  const message = messages[textIndex % messages.length];
+  textIndex++;
 
-@keyframes appear {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
-}
+  const x = width * (0.22 + Math.random() * 0.56);
+  const y = height * (0.12 + Math.random() * 0.32);
+  const color = colors[Math.floor(Math.random() * colors.length)];
 
-/* ESCENARIO DE FUEGOS ARTIFICIALES */
+  textBursts.push({
+    message,
+    x,
+    y,
+    color,
+    life: 115,
+    maxLife: 115
+  });
 
-.show-screen {
-  background:
-    radial-gradient(ellipse at 50% 85%, #153b2b 0%, transparent 55%),
-    linear-gradient(180deg, #020d0b 0%, #071b16 55%, #102b20 100%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-}
+  for (let i = 0; i < Math.min(message.length * 3, 40); i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = Math.random() * 1.5 + 0.3;
 
-#fireworksCanvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.show-message {
-  position: relative;
-  z-index: 3;
-  margin-top: 8vh;
-  color: #f5d58a;
-  text-align: center;
-  font-size: clamp(22px, 5vw, 37px);
-  letter-spacing: 4px;
-  text-shadow: 0 0 15px #f5c76c;
-  animation: messageGlow 3s infinite alternate;
-}
-
-@keyframes messageGlow {
-  from { opacity: .7; text-shadow: 0 0 8px #e4b95d; }
-  to { opacity: 1; text-shadow: 0 0 25px #ffe6a0; }
-}
-
-/* ÁRBOL */
-
-.tree-area {
-  position: relative;
-  z-index: 2;
-  width: min(85vw, 410px);
-  margin-top: auto;
-  margin-bottom: 10px;
-  opacity: .12;
-  transform: translateY(35px) scale(.92);
-  transition:
-    opacity 7s ease,
-    transform 7s ease;
-}
-
-.tree-area.lit {
-  opacity: 1;
-  transform: translateY(0) scale(1);
-}
-
-.christmas-tree {
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-
-.tree-lights,
-.tree-star,
-.tree-ornaments {
-  opacity: .2;
-  transition: opacity 5s ease;
-}
-
-.tree-area.lit .tree-lights,
-.tree-area.lit .tree-star,
-.tree-area.lit .tree-ornaments {
-  opacity: 1;
-}
-
-.tree-star {
-  animation: starPulse 2s ease-in-out infinite alternate;
-}
-
-@keyframes starPulse {
-  from { opacity: .6; }
-  to { opacity: 1; }
-}
-
-/* BOTONES FINALES */
-
-.bottom-buttons {
-  position: relative;
-  z-index: 5;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 15px;
-  padding: 10px 20px 30px;
-  width: 100%;
-  animation: none;
-}
-
-.secondary-button {
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  min-width: 175px;
-  padding: 13px 22px;
-  border: 1px solid #e8c57d;
-  border-radius: 30px;
-  background: linear-gradient(145deg, #b58a43, #765326);
-  color: #fff7e4;
-  text-decoration: none;
-  font-size: 15px;
-  box-shadow: 0 5px 15px #0005;
-  transition: transform .2s, filter .2s;
-}
-
-.secondary-button:hover {
-  transform: translateY(-3px);
-  filter: brightness(1.15);
-}
-
-/* CELULARES */
-
-@media (max-width: 600px) {
-  .welcome-content {
-    gap: 24px;
-  }
-
-  .gift-illustration {
-    transform: scale(.9);
-  }
-
-  .show-message {
-    margin-top: 7vh;
-    letter-spacing: 2px;
-  }
-
-  .tree-area {
-    width: min(96vw, 370px);
-    margin-bottom: 5px;
-  }
-
-  .bottom-buttons {
-    gap: 10px;
-    padding-bottom: 22px;
-  }
-
-  .secondary-button {
-    min-width: 145px;
-    font-size: 13px;
-    padding: 12px 15px;
+    particles.push({
+      x,
+      y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      life: 75,
+      maxLife: 75,
+      size: Math.random() * 2 + 0.5,
+      color,
+      gravity: 0.02,
+      decay: 0.8
+    });
   }
 }
 
-@media (max-height: 650px) {
-  .tree-area {
-    width: min(65vw, 290px);
+/* ANIMACIÓN CONTINUA */
+
+function animate(time) {
+  if (!showActive) return;
+
+  animationId = requestAnimationFrame(animate);
+
+  ctx.clearRect(0, 0, width, height);
+
+  // Cohetes constantes
+  if (time - lastRocket > 420) {
+    launchRocket();
+    lastRocket = time;
   }
 
-  .show-message {
-    margin-top: 3vh;
+  // Explosiones adicionales aleatorias
+  if (Math.random() < 0.045) {
+    launchRocket();
+  }
+
+  // Mensajes periódicos, sin depender de una probabilidad muy baja
+  if (time - lastMessage > 1700) {
+    createTextBurst();
+    lastMessage = time;
+  }
+
+  // Dibujar cohetes
+  for (let i = rockets.length - 1; i >= 0; i--) {
+    const rocket = rockets[i];
+
+    rocket.y -= rocket.speed;
+
+    ctx.beginPath();
+    ctx.moveTo(rocket.x, rocket.y + 15);
+    ctx.lineTo(rocket.x, rocket.y);
+    ctx.strokeStyle = rocket.color;
+    ctx.lineWidth = 2;
+    ctx.shadowBlur = 8;
+    ctx.shadowColor = rocket.color;
+    ctx.stroke();
+
+    if (rocket.y <= rocket.targetY) {
+      explode(rocket.x, rocket.y, rocket.color,
+        Math.floor(Math.random() * 65 + 45));
+      rockets.splice(i, 1);
+    }
+  }
+
+  // Dibujar partículas
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += p.gravity;
+    p.vx *= 0.985;
+    p.life -= p.decay;
+
+    ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    ctx.fillStyle = p.color;
+    ctx.shadowBlur = 12;
+    ctx.shadowColor = p.color;
+    ctx.fill();
+
+    if (p.life <= 0) {
+      particles.splice(i, 1);
+    }
+  }
+
+  // Dibujar mensajes luminosos
+  for (let i = textBursts.length - 1; i >= 0; i--) {
+    const item = textBursts[i];
+
+    item.life--;
+
+    const opacity = Math.min(
+      1,
+      item.life / 30,
+      (item.maxLife - item.life + 1) / 15
+    );
+
+    const fontSize = Math.max(13, Math.min(width * 0.042, 18));
+
+    ctx.globalAlpha = Math.max(0, opacity);
+    ctx.font = `bold ${fontSize}px Georgia`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = item.color;
+    ctx.shadowBlur = 14;
+    ctx.shadowColor = item.color;
+    ctx.fillText(item.message, item.x, item.y);
+
+    if (item.life <= 0) {
+      textBursts.splice(i, 1);
+      explode(item.x, item.y, item.color, 25);
+    }
+  }
+
+  ctx.globalAlpha = 1;
+  ctx.shadowBlur = 0;
+}
+
+/* ABRIR REGALO */
+
+function startShow() {
+  if (showActive) return;
+
+  showActive = true;
+
+  welcomeScreen.classList.add("hidden");
+  showScreen.classList.remove("hidden");
+
+  // Árbol y botones visibles inmediatamente
+  treeArea.classList.add("lit");
+  bottomButtons.classList.remove("hidden");
+
+  particles = [];
+  rockets = [];
+  textBursts = [];
+
+  lastRocket = performance.now();
+  lastMessage = performance.now() - 1200;
+  textIndex = 0;
+
+  // Primera lluvia de explosiones
+  for (let i = 0; i < 7; i++) {
+    const x = width * (0.1 + Math.random() * 0.8);
+    const y = height * (0.08 + Math.random() * 0.42);
+    const color = colors[Math.floor(Math.random() * colors.length)];
+
+    explode(x, y, color, Math.floor(Math.random() * 70 + 50));
+  }
+
+  launchRocket();
+  createTextBurst();
+
+  animationId = requestAnimationFrame(animate);
+}
+
+/* BOTÓN FUEGOS ARTIFICIALES */
+
+function extraFireworks() {
+  if (!showActive) return;
+
+  for (let i = 0; i < 9; i++) {
+    const x = width * (0.08 + Math.random() * 0.84);
+    const y = height * (0.08 + Math.random() * 0.48);
+    const color = colors[Math.floor(Math.random() * colors.length)];
+
+    explode(x, y, color, Math.floor(Math.random() * 65 + 55));
+  }
+
+  for (let i = 0; i < 5; i++) {
+    launchRocket();
   }
 }
+
+/* EVENTOS */
+
+openGift.addEventListener("click", startShow);
+replayButton.addEventListener("click", extraFireworks);
