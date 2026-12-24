@@ -14,11 +14,9 @@ let particles = [];
 let rockets = [];
 let textBursts = [];
 let animationId = null;
-let showStarted = false;
-let showFinished = false;
-let startTime = 0;
+let showActive = false;
 let lastRocket = 0;
-let lastText = 0;
+let lastMessage = 0;
 let textIndex = 0;
 
 const messages = [
@@ -39,12 +37,12 @@ const colors = [
   "#c79aff",
   "#fff0b0",
   "#ff9e56",
-  "#a4f2bd"
+  "#a4f2bd",
+  "#ffffff"
 ];
 
 function resizeCanvas() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
   width = window.innerWidth;
   height = window.innerHeight;
 
@@ -57,7 +55,7 @@ function resizeCanvas() {
 window.addEventListener("resize", resizeCanvas);
 resizeCanvas();
 
-/* NIEVE DE LA PANTALLA INICIAL */
+/* NIEVE INICIAL */
 
 const welcomeSnow = document.getElementById("welcomeSnow");
 
@@ -77,16 +75,16 @@ for (let i = 0; i < 55; i++) {
   welcomeSnow.appendChild(flake);
 }
 
-/* LANZAMIENTO DE COHETES */
+/* COHETES */
 
 function launchRocket() {
-  const x = Math.random() * width * 0.8 + width * 0.1;
-  const y = Math.random() * height * 0.43 + height * 0.08;
+  const x = Math.random() * width * 0.84 + width * 0.08;
+  const targetY = Math.random() * height * 0.48 + height * 0.08;
 
   rockets.push({
     x,
     y: height + 10,
-    targetY: y,
+    targetY,
     speed: Math.random() * 4 + 5,
     color: colors[Math.floor(Math.random() * colors.length)]
   });
@@ -94,34 +92,34 @@ function launchRocket() {
 
 /* EXPLOSIONES */
 
-function explode(x, y, color, amount = 75) {
+function explode(x, y, color, amount = 85) {
   for (let i = 0; i < amount; i++) {
     const angle = Math.random() * Math.PI * 2;
-    const speed = Math.random() * 5 + 1;
+    const speed = Math.random() * 5.5 + 0.8;
 
     particles.push({
       x,
       y,
       vx: Math.cos(angle) * speed,
       vy: Math.sin(angle) * speed,
-      life: Math.random() * 55 + 35,
-      maxLife: 90,
-      size: Math.random() * 2.7 + 1,
+      life: Math.random() * 55 + 40,
+      maxLife: 95,
+      size: Math.random() * 2.8 + 0.8,
       color,
-      gravity: 0.045,
-      decay: Math.random() * 0.5 + 0.65
+      gravity: 0.035,
+      decay: Math.random() * 0.4 + 0.55
     });
   }
 }
 
-/* MENSAJES LUMINOSOS */
+/* MENSAJES TE AMO */
 
 function createTextBurst() {
   const message = messages[textIndex % messages.length];
   textIndex++;
 
-  const x = width * (0.25 + Math.random() * 0.5);
-  const y = height * (0.15 + Math.random() * 0.28);
+  const x = width * (0.22 + Math.random() * 0.56);
+  const y = height * (0.12 + Math.random() * 0.32);
   const color = colors[Math.floor(Math.random() * colors.length)];
 
   textBursts.push({
@@ -129,88 +127,78 @@ function createTextBurst() {
     x,
     y,
     color,
-    life: 110,
-    maxLife: 110
+    life: 115,
+    maxLife: 115
   });
 
-  const count = Math.min(message.length * 4, 45);
-
-  for (let i = 0; i < count; i++) {
+  for (let i = 0; i < Math.min(message.length * 3, 40); i++) {
     const angle = Math.random() * Math.PI * 2;
-    const speed = Math.random() * 1.6 + 0.3;
+    const speed = Math.random() * 1.5 + 0.3;
 
     particles.push({
-      x: x + (Math.random() - 0.5) * 100,
-      y: y + (Math.random() - 0.5) * 25,
+      x,
+      y,
       vx: Math.cos(angle) * speed,
       vy: Math.sin(angle) * speed,
-      life: 90,
-      maxLife: 90,
-      size: Math.random() * 2 + 1,
+      life: 75,
+      maxLife: 75,
+      size: Math.random() * 2 + 0.5,
       color,
-      gravity: 0.035,
-      decay: 0.75
+      gravity: 0.02,
+      decay: 0.8
     });
   }
 }
 
-/* ANIMACIÓN PRINCIPAL */
+/* ANIMACIÓN CONTINUA */
 
 function animate(time) {
-  if (showFinished) return;
+  if (!showActive) return;
 
   animationId = requestAnimationFrame(animate);
 
   ctx.clearRect(0, 0, width, height);
 
-  const elapsed = time - startTime;
-
-  // Lanzamientos periódicos
-  if (time - lastRocket > 520) {
+  // Cohetes constantes
+  if (time - lastRocket > 420) {
     launchRocket();
     lastRocket = time;
   }
 
-  // Explosiones adicionales
-  if (
-    elapsed > 1000 &&
-    elapsed < 8500 &&
-    Math.random() < 0.025
-  ) {
+  // Explosiones adicionales aleatorias
+  if (Math.random() < 0.045) {
     launchRocket();
   }
 
-  // Mensajes TE AMO más frecuentes
-  if (
-    elapsed > 1200 &&
-    elapsed < 8500 &&
-    time - lastText > 650 &&
-    Math.random() < 0.012
-  ) {
+  // Mensajes periódicos, sin depender de una probabilidad muy baja
+  if (time - lastMessage > 1700) {
     createTextBurst();
-    lastText = time;
+    lastMessage = time;
   }
 
-  // Cohetes ascendiendo
+  // Dibujar cohetes
   for (let i = rockets.length - 1; i >= 0; i--) {
     const rocket = rockets[i];
 
     rocket.y -= rocket.speed;
 
     ctx.beginPath();
-    ctx.moveTo(rocket.x, rocket.y + 13);
+    ctx.moveTo(rocket.x, rocket.y + 15);
     ctx.lineTo(rocket.x, rocket.y);
     ctx.strokeStyle = rocket.color;
     ctx.lineWidth = 2;
+    ctx.shadowBlur = 8;
+    ctx.shadowColor = rocket.color;
     ctx.stroke();
 
     if (rocket.y <= rocket.targetY) {
-      explode(rocket.x, rocket.y, rocket.color);
+      explode(rocket.x, rocket.y, rocket.color,
+        Math.floor(Math.random() * 65 + 45));
       rockets.splice(i, 1);
     }
   }
 
-  // Partículas de explosiones
+  // Dibujar partículas
   for (let i = particles.length - 1; i >= 0; i--) {
     const p = particles[i];
 
@@ -220,9 +208,7 @@ function animate(time) {
     p.vx *= 0.985;
     p.life -= p.decay;
 
-    const opacity = Math.max(0, p.life / p.maxLife);
-
-    ctx.globalAlpha = opacity;
+    ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
     ctx.beginPath();
     ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
     ctx.fillStyle = p.color;
@@ -235,7 +221,7 @@ function animate(time) {
     }
   }
 
-  // Mensajes que se desintegran
+  // Dibujar mensajes luminosos
   for (let i = textBursts.length - 1; i >= 0; i--) {
     const item = textBursts[i];
 
@@ -256,88 +242,74 @@ function animate(time) {
     ctx.fillStyle = item.color;
     ctx.shadowBlur = 14;
     ctx.shadowColor = item.color;
-
     ctx.fillText(item.message, item.x, item.y);
 
     if (item.life <= 0) {
       textBursts.splice(i, 1);
-      explode(item.x, item.y, item.color, 35);
+      explode(item.x, item.y, item.color, 25);
     }
   }
 
   ctx.globalAlpha = 1;
   ctx.shadowBlur = 0;
-
-  // Iluminación progresiva del árbol
-  if (elapsed > 3500) {
-    treeArea.classList.add("lit");
-  }
-
-  // Final del espectáculo a los 10 segundos
-  if (elapsed >= 10000) {
-    finishShow();
-  }
 }
 
-/* COMENZAR ESPECTÁCULO */
+/* ABRIR REGALO */
 
 function startShow() {
-  cancelAnimationFrame(animationId);
+  if (showActive) return;
+
+  showActive = true;
+
+  welcomeScreen.classList.add("hidden");
+  showScreen.classList.remove("hidden");
+
+  // Árbol y botones visibles inmediatamente
+  treeArea.classList.add("lit");
+  bottomButtons.classList.remove("hidden");
 
   particles = [];
   rockets = [];
   textBursts = [];
 
-  treeArea.classList.remove("lit");
-  bottomButtons.classList.add("hidden");
-
-  showScreen.classList.remove("hidden");
-  welcomeScreen.classList.add("hidden");
-
-  showStarted = false;
-  showFinished = false;
-
-  startTime = performance.now();
-  lastRocket = startTime;
-  lastText = startTime;
+  lastRocket = performance.now();
+  lastMessage = performance.now() - 1200;
   textIndex = 0;
 
-  // Primeras explosiones
-  for (let i = 0; i < 4; i++) {
-    const x = width * (0.15 + Math.random() * 0.7);
-    const y = height * (0.12 + Math.random() * 0.35);
+  // Primera lluvia de explosiones
+  for (let i = 0; i < 7; i++) {
+    const x = width * (0.1 + Math.random() * 0.8);
+    const y = height * (0.08 + Math.random() * 0.42);
+    const color = colors[Math.floor(Math.random() * colors.length)];
 
-    explode(
-      x,
-      y,
-      colors[Math.floor(Math.random() * colors.length)],
-      65
-    );
+    explode(x, y, color, Math.floor(Math.random() * 70 + 50));
   }
+
+  launchRocket();
+  createTextBurst();
 
   animationId = requestAnimationFrame(animate);
 }
 
-/* FINALIZAR ESPECTÁCULO */
+/* BOTÓN FUEGOS ARTIFICIALES */
 
-function finishShow() {
-  if (showStarted) return;
+function extraFireworks() {
+  if (!showActive) return;
 
-  showStarted = true;
-  showFinished = true;
+  for (let i = 0; i < 9; i++) {
+    const x = width * (0.08 + Math.random() * 0.84);
+    const y = height * (0.08 + Math.random() * 0.48);
+    const color = colors[Math.floor(Math.random() * colors.length)];
 
-  rockets = [];
-  textBursts = [];
-  particles = [];
+    explode(x, y, color, Math.floor(Math.random() * 65 + 55));
+  }
 
-  cancelAnimationFrame(animationId);
-  ctx.clearRect(0, 0, width, height);
-
-  treeArea.classList.add("lit");
-  bottomButtons.classList.remove("hidden");
+  for (let i = 0; i < 5; i++) {
+    launchRocket();
+  }
 }
 
-/* BOTONES */
+/* EVENTOS */
 
 openGift.addEventListener("click", startShow);
-replayButton.addEventListener("click", startShow);
+replayButton.addEventListener("click", extraFireworks);
