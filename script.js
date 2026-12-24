@@ -18,6 +18,7 @@ let showStarted = false;
 let showFinished = false;
 let startTime = 0;
 let lastRocket = 0;
+let lastText = 0;
 let textIndex = 0;
 
 const messages = [
@@ -128,8 +129,8 @@ function createTextBurst() {
     x,
     y,
     color,
-    life: 150,
-    maxLife: 150
+    life: 110,
+    maxLife: 110
   });
 
   const count = Math.min(message.length * 4, 45);
@@ -165,29 +166,29 @@ function animate(time) {
   const elapsed = time - startTime;
 
   // Lanzamientos periódicos
-  if (!showStarted && time - lastRocket > 520) {
+  if (time - lastRocket > 520) {
     launchRocket();
     lastRocket = time;
   }
 
   // Explosiones adicionales
   if (
-    !showStarted &&
-    elapsed > 2000 &&
-    elapsed < 13000 &&
+    elapsed > 1000 &&
+    elapsed < 8500 &&
     Math.random() < 0.025
   ) {
     launchRocket();
   }
 
-  // Mensajes pequeños intercalados
+  // Mensajes TE AMO más frecuentes
   if (
-    !showStarted &&
-    elapsed > 2500 &&
-    elapsed < 15500 &&
-    Math.random() < 0.0035
+    elapsed > 1200 &&
+    elapsed < 8500 &&
+    time - lastText > 650 &&
+    Math.random() < 0.012
   ) {
     createTextBurst();
+    lastText = time;
   }
 
   // Cohetes ascendiendo
@@ -242,11 +243,10 @@ function animate(time) {
 
     const opacity = Math.min(
       1,
-      item.life / 35,
-      (item.maxLife - item.life + 1) / 20
+      item.life / 30,
+      (item.maxLife - item.life + 1) / 15
     );
 
-    // Tamaño reducido y adaptable
     const fontSize = Math.max(13, Math.min(width * 0.042, 18));
 
     ctx.globalAlpha = Math.max(0, opacity);
@@ -269,12 +269,12 @@ function animate(time) {
   ctx.shadowBlur = 0;
 
   // Iluminación progresiva del árbol
-  if (elapsed > 6500) {
+  if (elapsed > 3500) {
     treeArea.classList.add("lit");
   }
 
-  // Final del espectáculo
-  if (elapsed > 17000 && !showStarted) {
+  // Final del espectáculo a los 10 segundos
+  if (elapsed >= 10000) {
     finishShow();
   }
 }
@@ -299,6 +299,7 @@ function startShow() {
 
   startTime = performance.now();
   lastRocket = startTime;
+  lastText = startTime;
   textIndex = 0;
 
   // Primeras explosiones
@@ -314,7 +315,7 @@ function startShow() {
     );
   }
 
-  animate(startTime);
+  animationId = requestAnimationFrame(animate);
 }
 
 /* FINALIZAR ESPECTÁCULO */
@@ -325,7 +326,6 @@ function finishShow() {
   showStarted = true;
   showFinished = true;
 
-  // Detener todos los cohetes y partículas
   rockets = [];
   textBursts = [];
   particles = [];
@@ -333,7 +333,6 @@ function finishShow() {
   cancelAnimationFrame(animationId);
   ctx.clearRect(0, 0, width, height);
 
-  // Encender árbol y mostrar botones
   treeArea.classList.add("lit");
   bottomButtons.classList.remove("hidden");
 }
@@ -341,5 +340,4 @@ function finishShow() {
 /* BOTONES */
 
 openGift.addEventListener("click", startShow);
-
 replayButton.addEventListener("click", startShow);
