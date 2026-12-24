@@ -84,7 +84,7 @@ function animate(time) {
     return p.life > 0;
   });
 
-  ctx.font = `bold ${Math.max(22, Math.min(width * 0.065, 40))}px Georgia`;
+  ctx.font = `${Math.max(15, Math.min(width * 0.04, 20))}px Georgia`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
 
