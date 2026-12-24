@@ -357,7 +357,7 @@ button {
   gap: 15px;
   padding: 10px 20px 30px;
   width: 100%;
-  animation: appear 1.5s ease both;
+  animation: none;
 }
 
 .secondary-button {
