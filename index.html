@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -6,142 +5,45 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#071b16">
   <meta name="description" content="Un regalo especial de Navidad.">
-
   <title>Un regalo para ti 🎄</title>
-
   <link rel="stylesheet" href="styles.css">
 </head>
-
 <body>
   <main id="app">
 
     <!-- PANTALLA DE BIENVENIDA -->
     <section id="welcomeScreen" class="welcome-screen">
-
       <div id="welcomeSnow" class="snow-container"></div>
-
       <div class="welcome-content">
 
-        <div class="gift-illustration" aria-hidden="true">
-          <div class="gift gift-back"></div>
-          <div class="gift gift-front">
-            <div class="gift-ribbon"></div>
-            <div class="gift-bow"></div>
-          </div>
-          <span class="gift-sparkle">✦</span>
-        </div>
+        <img src="regalos.png" alt="Regalos de Navidad apilados" class="regalos">
 
-        <p class="welcome-subtitle">
-          Hay algo especial esperándote...
-        </p>
+        <p class="welcome-subtitle">Hay algo especial esperándote...</p>
 
         <button id="openGift" class="open-button" type="button">
           <span class="snow-cap"></span>
           <span class="button-text">Abrir regalo</span>
         </button>
-
       </div>
     </section>
 
     <!-- PANTALLA DEL ESPECTÁCULO -->
     <section id="showScreen" class="show-screen hidden">
-
       <canvas id="fireworksCanvas"></canvas>
-
-      <div id="showMessage" class="show-message">
-        Feliz Navidad
-      </div>
+      <div id="showMessage" class="show-message">Feliz Navidad</div>
 
       <!-- ÁRBOL DE NAVIDAD -->
       <div id="treeArea" class="tree-area">
-
-        <svg
-          class="christmas-tree"
-          viewBox="0 0 400 520"
-          xmlns="http://www.w3.org/2000/svg"
-          role="img"
-          aria-label="Árbol de Navidad iluminado"
-        >
-
-          <defs>
-            <filter id="goldGlow">
-              <feGaussianBlur stdDeviation="5" result="blur"/>
-              <feMerge>
-                <feMergeNode in="blur"/>
-                <feMergeNode in="SourceGraphic"/>
-              </feMerge>
-            </filter>
-          </defs>
-
-          <g class="tree-lights"
-             fill="none"
-             stroke="#e8bd65"
-             stroke-width="3"
-             stroke-linecap="round"
-             filter="url(#goldGlow)">
-
-            <path d="M200 65 L130 175 L270 175 Z"/>
-            <path d="M130 175 L85 275 L315 275 Z"/>
-            <path d="M85 275 L35 390 L365 390 Z"/>
-
-            <path d="M200 65
-              Q235 110 165 145
-              Q110 185 255 220
-              Q330 255 120 310
-              Q45 350 280 375"/>
-          </g>
-
-          <g class="tree-star" filter="url(#goldGlow)">
-            <path
-              d="M200 18 L210 43 L237 45 L216 62
-              L223 89 L200 74 L177 89 L184 62
-              L163 45 L190 43 Z"
-              fill="#ffe8a0"
-            />
-          </g>
-
-          <g class="tree-ornaments" filter="url(#goldGlow)">
-            <circle cx="155" cy="160" r="6" fill="#ffdb83"/>
-            <circle cx="245" cy="185" r="7" fill="#fff0bd"/>
-            <circle cx="105" cy="260" r="7" fill="#ffdb83"/>
-            <circle cx="290" cy="275" r="6" fill="#fff0bd"/>
-            <circle cx="175" cy="290" r="7" fill="#ffdb83"/>
-            <circle cx="235" cy="350" r="8" fill="#fff0bd"/>
-            <circle cx="95" cy="355" r="6" fill="#ffdb83"/>
-            <circle cx="310" cy="355" r="7" fill="#ffdb83"/>
-          </g>
-
-          <path d="M175 405 L225 405 L235 470 L165 470 Z"
-            fill="#79502e"/>
-
-          <ellipse cx="200" cy="475" rx="150" ry="12"
-            fill="#f4e8d0" opacity=".8"/>
-
-        </svg>
+        <img src="arbol.png" alt="Árbol de Navidad iluminado" class="christmas-tree">
       </div>
 
       <!-- BOTONES FINALES -->
       <div id="bottomButtons" class="bottom-buttons hidden">
-
-        <button
-          id="replayFireworks"
-          class="secondary-button"
-          type="button"
-        >
-          ✧ Fuegos artificiales
-        </button>
-
-        <a
-          class="secondary-button photos-button"
-          href="https://drive.google.com/drive/folders/1pN_HGgMDCYq6Hrn42hjZVrumprxcOkP1?usp=sharing"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          ♡ Fotos
-        </a>
-
+        <button id="replayFireworks" class="secondary-button" type="button">✧ Fuegos artificiales</button>
+        <a class="secondary-button photos-button"
+           href="https://drive.google.com/drive/folders/1pN_HGgMDCYq6Hrn42hjZVrumprxcOkP1?usp=sharing"
+           target="_blank" rel="noopener noreferrer">♡ Fotos</a>
       </div>
-
     </section>
   </main>
 
